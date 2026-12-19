@@ -19,15 +19,8 @@ settings:
   CODE_SIGNING_ALLOWED: NO
   CODE_SIGNING_REQUIRED: NO
   CODE_SIGN_IDENTITY: ""
-  GENERATE_INFOPLIST_FILE: YES
-  INFOPLIST_KEY_CFBundleDisplayName: "6S Boost"
-  INFOPLIST_KEY_UILaunchScreen_Generation: YES
-  INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-  INFOPLIST_KEY_LSApplicationQueriesSchemes:
-    - cydia
-    - sileo
-    - zbra
-    - filza
+  GENERATE_INFOPLIST_FILE: NO
+  INFOPLIST_FILE: App/Info.plist
 
 targets:
   BoostApp:
