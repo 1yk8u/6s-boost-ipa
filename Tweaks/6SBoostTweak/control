@@ -6,4 +6,4 @@ Description: iPhone 6S (A9) 系统级优化：动画加速、后台抑制、电�
 Maintainer: 6S Boost
 Author: 6S Boost
 Section: Tweaks
-Depends: mobilesubstrate (>= 0.9.5100), preferenceloader
+Depends: firmware (>= 15.0), mobilesubstrate | ellekit
