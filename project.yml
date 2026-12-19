@@ -1,0 +1,39 @@
+# xcodegen 工程描述：让 SwiftUI 源码能在 CI 上编译，无需提交 .xcodeproj
+name: BoostApp
+
+options:
+  deploymentTarget:
+    iOS: "15.0"
+  bundleIdPrefix: com.6sboost
+  groupSort: alphabetical
+
+settings:
+  PRODUCT_BUNDLE_IDENTIFIER: com.6sboost.app
+  PRODUCT_NAME: BoostApp
+  MARKETING_VERSION: "1.0.0"
+  CURRENT_PROJECT_VERSION: "1"
+  SWIFT_VERSION: "5.0"
+  TARGETED_DEVICE_FAMILY: "1,2"
+  SUPPORTED_PLATFORMS: iphoneos
+  # CI 上没有签名证书，先出未签名包，随后用 ldid 假签名
+  CODE_SIGNING_ALLOWED: NO
+  CODE_SIGNING_REQUIRED: NO
+  CODE_SIGN_IDENTITY: ""
+  GENERATE_INFOPLIST_FILE: YES
+  INFOPLIST_KEY_CFBundleDisplayName: "6S Boost"
+  INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+  INFOPLIST_KEY_LSApplicationQueriesSchemes:
+    - cydia
+    - sileo
+    - zbra
+    - filza
+
+targets:
+  BoostApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Sources
+    settings:
+      PRODUCT_NAME: BoostApp

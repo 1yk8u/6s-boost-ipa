@@ -1,0 +1,63 @@
+name: Build 6S Boost IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compile & package IPA
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          brew install xcodegen ldid zip
+          # insert_dylib 不在 Homebrew 核心源，源码编译（秒级）
+          git clone --depth 1 https://github.com/tyilo/insert_dylib.git /tmp/insert_dylib
+          clang -fobjc-arc -framework Foundation \
+            /tmp/insert_dylib/insert_dylib.m -o /tmp/insert_dylib/insert_dylib
+          sudo cp /tmp/insert_dylib/insert_dylib /usr/local/bin/
+          echo "--- tool versions ---"
+          xcodegen --version
+          xcodebuild -version | head -2
+          ldid -v 2>&1 | head -1 || true
+
+      - name: Install Theos
+        run: |
+          git clone --depth 1 --recurse-submodules https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          # 用 Xcode 自带的 iOS SDK 供 Theos 编译
+          SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          VER="$(xcrun --sdk iphoneos --show-sdk-version)"
+          mkdir -p "$HOME/theos/sdks"
+          ln -s "$SDK" "$HOME/theos/sdks/iPhoneOS${VER}.sdk"
+          echo "SYSROOT=$SDK" >> "$GITHUB_ENV"
+          echo "Using iOS SDK: $SDK ($VER)"
+
+      - name: Build App + tweak + IPA
+        run: |
+          chmod +x Scripts/ci_build.sh
+          bash Scripts/ci_build.sh
+
+      - name: List artifacts
+        run: ls -lh output/ || true
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: 6SBoost-IPA
+          path: output/6SBoost-jailbroken.ipa
+          if-no-files-found: error
+
+      - name: Upload deb (system tweak)
+        if: ${{ hashFiles('output/*.deb') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: 6SBoost-DEB
+          path: output/*.deb
+          if-no-files-found: warn

@@ -1,0 +1,9 @@
+Package: com.6sboost.tweak
+Name: 6S Boost Tweak
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: iPhone 6S (A9) 系统级优化：动画加速、后台抑制、电池守护、状态栏增强。需配合 6S Boost App 使用。
+Maintainer: 6S Boost
+Author: 6S Boost
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5100), preferenceloader
