@@ -1,13 +1,15 @@
 name: Diagnostics
 on: workflow_dispatch
-
 jobs:
-  test-ubuntu:
-    runs-on: ubuntu-latest
+  m13:
+    runs-on: macos-13
     steps:
-      - run: echo "UBUNTU_RUNNER_OK"
-
-  test-macos:
-    runs-on: macos-14
+      - run: echo "MACOS13_OK"
+  mlatest:
+    runs-on: macos-latest
     steps:
-      - run: echo "MACOS_RUNNER_OK"
+      - run: echo "MLATEST_OK"
+  m15:
+    runs-on: macos-15
+    steps:
+      - run: echo "MACOS15_OK"
