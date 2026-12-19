@@ -43,11 +43,16 @@ iPhone6S-Optimizer/
 │   └── AppDelegate.swift         入口
 ├── Tweaks/6SBoostTweak/          越狱 tweak（Theos/Logos）
 │   ├── Tweak.xm                  hook 实现
-│   ├── Makefile                  Theos 编译配置
-│   └── control                   deb 包元信息
+│   ├── Makefile                  Theos 编译配置（ARCHS=arm64）
+│   ├── control                   deb 包元信息
+│   └── 6SBoostTweak.plist        MobileLoader 注入过滤器（deb 打包必需）
+├── App/Info.plist                显式 Info.plist（越狱检测 URL Scheme 白名单）
+├── project.yml                   xcodegen 工程描述
 ├── Scripts/                      打包脚本
-│   ├── inject_and_sign.sh        dylib 注入 IPA + 重签名
-│   └── build_all.sh              一键串联编译+注入+签名
+│   ├── ci_build.sh               CI 一键构建（App→tweak→注入→IPA + deb）
+│   ├── inject_and_sign.sh        dylib 注入 IPA + 重签名（手动路径）
+│   └── build_all.sh              一键串联编译+注入+签名（手动路径）
+├── .github/workflows/build-ipa.yml   GitHub Actions 自动打包
 └── Docs/
     ├── jailbreak-guide.md        palera1n 越狱步骤（iOS 15.x / A9）
     └── build-guide.md            Mac 上编译、签名、安装完整步骤
@@ -55,15 +60,32 @@ iPhone6S-Optimizer/
 
 ---
 
-## 三、快速开始
+## 三、两种产物，都要装
+
+GitHub Actions 每次构建产出两个 artifact，二者作用不同、互补：
+
+| 产物 | 装到哪 | 作用 |
+|------|--------|------|
+| **6SBoost-jailbroken.ipa** | 越狱设备（Sileo / Filza） | App 界面、四大优化开关、诊断；内含注入的 dylib，但只在 **App 自身进程**生效 |
+| **6SBoostTweak.deb** | Sileo 添加本地源 | tweak 常驻 **SpringBoard 与所有 UIKit 应用**，桌面动画加速、后台抑制、状态栏增强等系统级优化靠它 |
+
+> 💡 **只装 IPA 不够**：注入的 dylib 随 App 进程加载，改不了桌面和系统。想让"很多优化"真正全系统生效，务必把 deb 也装上。两者通过共享 plist（`com.6sboost.prefs.plist`）+ Darwin 通知联动，App 里拨开关，系统层实时响应。
+
+### 自动打包（推荐）
+
+仓库已配好 `.github/workflows/build-ipa.yml`，push 到 main 或在 Actions 页点 **Run workflow** 即自动构建，产物在 run 页面的 Artifacts 区下载。
+
+- runner 必须是 `macos-15`（`macos-14` 在该账号下报 `not supported`）
+- 自动安装 xcodegen / ldid / Theos / insert_dylib，无需任何证书
+- tweak 编译失败会自动降级，不阻断 IPA 产出
+
+### 手动构建（本地 Mac）
 
 1. **越狱**：iPhone 6S 停在 iOS 15.x，用 **palera1n**（rootless）越狱。详见 [`Docs/jailbreak-guide.md`](Docs/jailbreak-guide.md)。
-2. **编译 tweak**：在 Mac / Linux 上装 Theos，进 `Tweaks/6SBoostTweak/` 执行 `make`。详见 [`Docs/build-guide.md`](Docs/build-guide.md)。
-3. **编译 App**：用 Xcode 打开 `App/` 里的 SwiftUI 源码，Archive 导出 IPA。
-4. **注入签名**：跑 `Scripts/inject_and_sign.sh`，把 dylib 塞进 IPA 并用你的开发者证书重签名。
-5. **安装**：越狱设备上用 Sileo / TrollStore / AltStore 安装最终 IPA。
+2. 在 Mac 上装 xcodegen、Theos、ldid，执行 `bash Scripts/ci_build.sh`。
+3. 产物在 `output/`。详见 [`Docs/build-guide.md`](Docs/build-guide.md)。
 
-> ⚠️ 你是 Windows 环境，**第 2-4 步必须在 macOS 上完成**（iOS 编译和代码签名依赖 Xcode）。代码、脚本、配置我已全部写好，你在 Mac 上按顺序跑即可。没有 Mac 的话可以用 MacinCloud / GitHub Actions 的 macOS runner。
+> ⚠️ 你是 Windows 环境，本地编译**必须在 macOS 上完成**（依赖 Xcode）；不想折腾就用上面的 GitHub Actions 自动打包。
 
 ---
 
