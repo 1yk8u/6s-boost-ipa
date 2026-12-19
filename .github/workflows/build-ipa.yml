@@ -19,8 +19,7 @@ jobs:
           brew install xcodegen ldid zip
           # insert_dylib 不在 Homebrew 核心源，源码编译（秒级）
           git clone --depth 1 https://github.com/tyilo/insert_dylib.git /tmp/insert_dylib
-          clang -fobjc-arc -framework Foundation \
-            /tmp/insert_dylib/insert_dylib.m -o /tmp/insert_dylib/insert_dylib
+          clang /tmp/insert_dylib/insert_dylib/main.c -o /tmp/insert_dylib/insert_dylib
           sudo cp /tmp/insert_dylib/insert_dylib /usr/local/bin/
           echo "--- tool versions ---"
           xcodegen --version
