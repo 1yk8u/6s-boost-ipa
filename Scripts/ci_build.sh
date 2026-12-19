@@ -33,14 +33,18 @@ APP="$OUT/derivedData/Build/Products/Release-iphoneos/BoostApp.app"
 echo "App 产物: $APP"
 
 echo "========== [3/5] 编译越狱 tweak（Theos） =========="
+DYLIB=""
 if command -v make >/dev/null && [ -n "${THEOS:-}" ]; then
-  (cd "$ROOT/Tweaks/6SBoostTweak" && make clean >/dev/null 2>&1 || true && make)
-  DYLIB=$(find "$ROOT/Tweaks/6SBoostTweak/.theos" -name "6SBoostTweak.dylib" | head -1)
-  DEB=$(find "$ROOT/Tweaks/6SBoostTweak/packages" -name "*.deb" 2>/dev/null | head -1 || true)
-  if [ -n "$DEB" ]; then cp "$DEB" "$OUT/"; echo "deb 产物: $OUT/$(basename "$DEB")"; fi
+  # tweak 编译失败不阻断整体：降级为纯 App IPA
+  if (cd "$ROOT/Tweaks/6SBoostTweak" && make clean >/dev/null 2>&1 || true && make); then
+    DYLIB=$(find "$ROOT/Tweaks/6SBoostTweak/.theos" -name "6SBoostTweak.dylib" 2>/dev/null | head -1)
+    DEB=$(find "$ROOT/Tweaks/6SBoostTweak/packages" -name "*.deb" 2>/dev/null | head -1 || true)
+    if [ -n "$DEB" ]; then cp "$DEB" "$OUT/"; echo "deb 产物: $OUT/$(basename "$DEB")"; fi
+  else
+    echo "⚠️ tweak 编译失败，降级为纯 App IPA（系统级优化需单独装 deb）"
+  fi
 else
   echo "未检测到 Theos，跳过 tweak 编译（将产出纯 App IPA）"
-  DYLIB=""
 fi
 
 echo "========== [4/5] 组装 IPA =========="
