@@ -38,8 +38,19 @@ if command -v make >/dev/null && [ -n "${THEOS:-}" ]; then
   # tweak 编译失败不阻断整体：降级为纯 App IPA
   if (cd "$ROOT/Tweaks/6SBoostTweak" && make clean >/dev/null 2>&1 || true && make); then
     DYLIB=$(find "$ROOT/Tweaks/6SBoostTweak/.theos" -name "6SBoostTweak.dylib" 2>/dev/null | head -1)
-    DEB=$(find "$ROOT/Tweaks/6SBoostTweak/packages" -name "*.deb" 2>/dev/null | head -1 || true)
-    if [ -n "$DEB" ]; then cp "$DEB" "$OUT/"; echo "deb 产物: $OUT/$(basename "$DEB")"; fi
+    # 额外打包 deb：安装到 Sileo 后 tweak 常驻 SpringBoard，系统级优化才真正生效
+    echo "---- 打包 deb（rootless）----"
+    if (cd "$ROOT/Tweaks/6SBoostTweak" && make package); then
+      DEB=$(find "$ROOT/Tweaks/6SBoostTweak/packages" -name "*.deb" 2>/dev/null | head -1 || true)
+      if [ -n "$DEB" ]; then
+        cp "$DEB" "$OUT/"
+        echo "deb 产物: $OUT/$(basename "$DEB")"
+      else
+        echo "⚠️ make package 成功但未找到 deb，检查 packages/ 目录"
+      fi
+    else
+      echo "⚠️ deb 打包失败（IPA 不受影响）"
+    fi
   else
     echo "⚠️ tweak 编译失败，降级为纯 App IPA（系统级优化需单独装 deb）"
   fi
